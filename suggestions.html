@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #ffffff;
+      color: #202124;
+      overflow: hidden;
+      border: 1px solid #dadce0;
+      border-radius: 0 0 12px 12px;
+    }
+    .list {
+      padding: 4px 0;
+    }
+    .item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 14px;
+      cursor: pointer;
+      font-size: 13px;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    .item:hover, .item.active {
+      background: #e8eaed;
+    }
+    .item-icon {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      object-fit: contain;
+      border-radius: 3px;
+    }
+    .item-title {
+      color: #202124;
+      font-weight: 500;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 45%;
+    }
+    .item-sep {
+      color: #5f6368;
+      flex-shrink: 0;
+    }
+    .item-url {
+      color: #1a73e8;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1;
+    }
+    .item-remove {
+      width: 20px;
+      height: 20px;
+      border: none;
+      background: transparent;
+      color: #5f6368;
+      border-radius: 50%;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      line-height: 1;
+      flex-shrink: 0;
+      opacity: 0.65;
+    }
+    .item-remove:hover {
+      background: #dadce0;
+      color: #202124;
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="list" id="list"></div>
+  <script>
+    const listEl = document.getElementById('list');
+    window.erpBrowser.onRenderSuggestions(({ items, selectedIndex }) => {
+      listEl.innerHTML = '';
+      items.forEach((item, idx) => {
+        const row = document.createElement('div');
+        row.className = 'item' + (idx === selectedIndex ? ' active' : '');
+
+        const img = document.createElement('img');
+        img.className = 'item-icon';
+        img.src = item.favicon || 'assets/icon.png';
+        img.onerror = () => { img.src = 'assets/icon.png'; };
+
+        const title = document.createElement('span');
+        title.className = 'item-title';
+        title.textContent = item.title || item.url;
+
+        const sep = document.createElement('span');
+        sep.className = 'item-sep';
+        sep.textContent = '-';
+
+        const url = document.createElement('span');
+        url.className = 'item-url';
+        url.textContent = item.url;
+
+        const closeBtn = document.createElement('button');
+        closeBtn.type = 'button';
+        closeBtn.className = 'item-remove';
+        closeBtn.title = 'Remove suggestion';
+        closeBtn.textContent = '\u00d7';
+        closeBtn.addEventListener('mousedown', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          window.erpBrowser.removeSuggestion(item.url);
+        });
+
+        row.appendChild(img);
+        row.appendChild(title);
+        row.appendChild(sep);
+        row.appendChild(url);
+        row.appendChild(closeBtn);
+
+        row.addEventListener('mousedown', (e) => {
+          e.preventDefault();
+          window.erpBrowser.pickSuggestion(item.url);
+        });
+        listEl.appendChild(row);
+      });
+    });
+  </script>
+</body>
+</html>

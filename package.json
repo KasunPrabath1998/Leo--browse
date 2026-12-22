@@ -1,0 +1,30 @@
+{
+  "name": "erp-browser",
+  "version": "1.0.0",
+  "description": "General-purpose Chromium-based Web Browser",
+  "main": "main.js",
+  "scripts": {
+    "start": "cmd /c \"set ELECTRON_RUN_AS_NODE=&& electron .\"",
+    "build": "node build-protected.js"
+  },
+  "build": {
+    "appId": "com.leo.browser",
+    "productName": "Leo",
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  },
+  "devDependencies": {
+    "electron": "33.4.11",
+    "electron-builder": "^25.1.8",
+    "javascript-obfuscator": "^5.12.1"
+  }
+}

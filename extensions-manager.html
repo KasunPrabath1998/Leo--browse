@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Extensions</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #ffffff;
+      color: #202124;
+      min-height: 100vh;
+    }
+    .topbar {
+      height: 60px;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 22px;
+      font-weight: 500;
+      min-width: 210px;
+    }
+    .brand-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+    .search-wrap {
+      flex: 1;
+      max-width: 580px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #f1f3f4;
+      border: 1.5px solid transparent;
+      border-radius: 24px;
+      padding: 0 16px;
+      height: 40px;
+    }
+    .search-wrap:focus-within {
+      background: #ffffff;
+      border-color: #146c2e;
+    }
+    .search-wrap input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      outline: none;
+      font-size: 14px;
+      color: #202124;
+    }
+    .dev-wrap {
+      min-width: 170px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      font-size: 13px;
+      color: #202124;
+    }
+    .subbar {
+      padding: 10px 24px;
+      border-top: 1px solid #e8eaed;
+      border-bottom: 1px solid #e8eaed;
+      background: #f8f9fa;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .subbar.hidden { display: none; }
+    .outline-btn {
+      height: 32px;
+      padding: 0 14px;
+      border-radius: 16px;
+      border: 1px solid #c4c7c5;
+      background: #ffffff;
+      color: #146c2e;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .outline-btn:hover { background: #e6f4ea; border-color: #a8dab5; }
+    .layout {
+      display: flex;
+      padding: 16px 24px 32px 0;
+      gap: 24px;
+    }
+    .sidebar {
+      width: 248px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .side-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 24px;
+      border-radius: 0 24px 24px 0;
+      font-size: 14px;
+      font-weight: 500;
+      color: #1f1f1f;
+      cursor: pointer;
+    }
+    .side-item.active {
+      background: #e6f4ea;
+      color: #146c2e;
+    }
+    .store-box {
+      margin: 16px 24px 0;
+      padding-top: 16px;
+      border-top: 1px solid #e8eaed;
+      font-size: 12px;
+      color: #5f6368;
+      line-height: 1.5;
+    }
+    .store-link {
+      color: #146c2e;
+      text-decoration: underline;
+      cursor: pointer;
+      display: inline-block;
+      margin-top: 4px;
+    }
+    .main {
+      flex: 1;
+      max-width: 960px;
+    }
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .section-title {
+      font-size: 15px;
+      font-weight: 500;
+      color: #202124;
+    }
+    .err-banner {
+      margin-bottom: 12px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: #fce8e6;
+      color: #c5221f;
+      font-size: 13px;
+      display: none;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      border: 1px solid #e0e2e0;
+      border-radius: 12px;
+      padding: 16px;
+      background: #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .card-top {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+    .card-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+    .card-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .card-name {
+      font-size: 14px;
+      font-weight: 500;
+      color: #202124;
+      margin-bottom: 2px;
+    }
+    .card-ver {
+      font-size: 12px;
+      color: #5f6368;
+      margin-bottom: 6px;
+    }
+    .card-desc {
+      font-size: 12px;
+      color: #444746;
+      line-height: 1.45;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .card-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .card-btns {
+      display: flex;
+      gap: 8px;
+    }
+    .pill-btn {
+      height: 32px;
+      padding: 0 16px;
+      border-radius: 16px;
+      border: 1px solid #c4c7c5;
+      background: #ffffff;
+      color: #146c2e;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .pill-btn:hover { background: #f1f3f4; }
+    .pill-btn.danger:hover { background: #fce8e6; color: #c5221f; border-color: #f28b82; }
+    .switch {
+      position: relative;
+      width: 36px;
+      height: 20px;
+      display: inline-block;
+      cursor: pointer;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: #8e918f;
+      border-radius: 20px;
+      transition: 0.15s;
+    }
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      left: 3px;
+      top: 3px;
+      background: #ffffff;
+      border-radius: 50%;
+      transition: 0.15s;
+    }
+    .switch input:checked + .slider {
+      background: #146c2e;
+    }
+    .switch input:checked + .slider::before {
+      transform: translateX(16px);
+    }
+    .empty-state {
+      border: 1px dashed #dadce0;
+      border-radius: 12px;
+      padding: 40px 24px;
+      text-align: center;
+      color: #5f6368;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">
+      <img class="brand-icon" src="assets/icon.png" alt="Leo" />
+      <span>Extensions</span>
+    </div>
+
+    <div class="search-wrap">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5f6368" stroke-width="2">
+        <circle cx="11" cy="11" r="8"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      </svg>
+      <input type="text" id="search-input" placeholder="Search extensions" />
+    </div>
+
+    <div class="dev-wrap">
+      <span>Developer mode</span>
+      <label class="switch">
+        <input type="checkbox" id="dev-mode-toggle" checked />
+        <span class="slider"></span>
+      </label>
+    </div>
+  </div>
+
+  <div class="subbar" id="subbar">
+    <button class="outline-btn" id="load-unpacked-btn">Load unpacked</button>
+  </div>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="side-item active">My extensions</div>
+      <div class="store-box">
+        Discover more extensions and themes on the<br />
+        <span class="store-link" id="webstore-link">Chrome Web Store</span>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="section-head">
+        <h2 class="section-title">All Extensions</h2>
+      </div>
+      <div class="err-banner" id="err-banner"></div>
+      <div class="grid" id="grid"></div>
+    </main>
+  </div>
+
+  <script>
+    const gridEl = document.getElementById('grid');
+    const searchEl = document.getElementById('search-input');
+    const devToggle = document.getElementById('dev-mode-toggle');
+    const subbarEl = document.getElementById('subbar');
+    const errEl = document.getElementById('err-banner');
+    let allExtensions = [];
+
+    function renderList() {
+      const q = searchEl.value.trim().toLowerCase();
+      const filtered = allExtensions.filter((e) =>
+        (e.name || '').toLowerCase().includes(q) || (e.description || '').toLowerCase().includes(q)
+      );
+      gridEl.innerHTML = '';
+      if (filtered.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'empty-state';
+        empty.textContent = allExtensions.length === 0
+          ? 'No extensions installed. Click "Load unpacked" to install an extension folder.'
+          : 'No matching extensions found.';
+        gridEl.appendChild(empty);
+        return;
+      }
+      filtered.forEach((ext) => {
+        const card = document.createElement('div');
+        card.className = 'card';
+
+        const top = document.createElement('div');
+        top.className = 'card-top';
+
+        const icon = document.createElement('img');
+        icon.className = 'card-icon';
+        icon.src = ext.iconUrl || 'assets/icon.png';
+        icon.onerror = () => { icon.src = 'assets/icon.png'; };
+
+        const info = document.createElement('div');
+        info.className = 'card-info';
+        const name = document.createElement('div');
+        name.className = 'card-name';
+        name.textContent = ext.name;
+        const ver = document.createElement('div');
+        ver.className = 'card-ver';
+        ver.textContent = ext.version ? `Version ${ext.version}` : '';
+        const desc = document.createElement('div');
+        desc.className = 'card-desc';
+        desc.textContent = ext.description || ext.path;
+        info.appendChild(name);
+        if (ext.version) info.appendChild(ver);
+        info.appendChild(desc);
+
+        top.appendChild(icon);
+        top.appendChild(info);
+
+        const actions = document.createElement('div');
+        actions.className = 'card-actions';
+
+        const btns = document.createElement('div');
+        btns.className = 'card-btns';
+        const rmBtn = document.createElement('button');
+        rmBtn.className = 'pill-btn danger';
+        rmBtn.textContent = 'Remove';
+        rmBtn.addEventListener('click', () => window.leoExtensions.remove(ext.id || ext.path));
+        btns.appendChild(rmBtn);
+
+        const sw = document.createElement('label');
+        sw.className = 'switch';
+        const chk = document.createElement('input');
+        chk.type = 'checkbox';
+        chk.checked = !!ext.enabled;
+        chk.addEventListener('change', () => window.leoExtensions.toggle(ext.path, chk.checked));
+        const slider = document.createElement('span');
+        slider.className = 'slider';
+        sw.appendChild(chk);
+        sw.appendChild(slider);
+
+        actions.appendChild(btns);
+        actions.appendChild(sw);
+
+        card.appendChild(top);
+        card.appendChild(actions);
+        gridEl.appendChild(card);
+      });
+    }
+
+    devToggle.addEventListener('change', () => {
+      subbarEl.classList.toggle('hidden', !devToggle.checked);
+    });
+    document.getElementById('load-unpacked-btn').addEventListener('click', () => {
+      errEl.style.display = 'none';
+      window.leoExtensions.install();
+    });
+    document.getElementById('webstore-link').addEventListener('click', () => {
+      window.leoExtensions.openUrl('https://chromewebstore.google.com/');
+    });
+    searchEl.addEventListener('input', renderList);
+
+    window.leoExtensions.onUpdated(({ extensions, error }) => {
+      allExtensions = extensions || [];
+      if (error) {
+        errEl.textContent = error;
+        errEl.style.display = 'block';
+      } else {
+        errEl.style.display = 'none';
+      }
+      renderList();
+    });
+
+    window.leoExtensions.getAll().then((list) => {
+      allExtensions = list || [];
+      renderList();
+    });
+  </script>
+</body>
+</html>

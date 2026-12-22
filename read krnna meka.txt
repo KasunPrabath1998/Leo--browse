@@ -1,0 +1,11 @@
+test valata 
+
+cd c:\xampp\htdocs\erp-browser
+npm start
+
+
+
+exe build krnn  katawath read krnn ba code eka exe eke.
+
+cd c:\xampp\htdocs\erp-browser
+npm run build

@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>No internet</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #ffffff;
+      color: #5f6368;
+      display: flex;
+      justify-content: center;
+      padding-top: 80px;
+      user-select: none;
+    }
+    .container {
+      width: 600px;
+      max-width: 92vw;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 160px;
+      margin-bottom: 24px;
+    }
+    h1 {
+      font-size: 24px;
+      font-weight: 500;
+      color: #202124;
+      margin-bottom: 12px;
+    }
+    p {
+      font-size: 14px;
+      margin-bottom: 8px;
+    }
+    ul {
+      margin: 8px 0 18px 22px;
+      font-size: 14px;
+      line-height: 1.7;
+    }
+    .err-code {
+      font-size: 12px;
+      color: #80868b;
+      margin-bottom: 18px;
+    }
+    .retry-btn {
+      background: #1a73e8;
+      color: #ffffff;
+      border: none;
+      border-radius: 18px;
+      padding: 8px 20px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .retry-btn:hover {
+      background: #1765cc;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <canvas id="game" width="600" height="160"></canvas>
+    <h1 id="headline">No internet</h1>
+    <p>Try:</p>
+    <ul>
+      <li>Checking the network cables, modem, and router</li>
+      <li>Reconnecting to Wi-Fi</li>
+      <li>Press <strong>Space</strong> to play Leo Runner</li>
+    </ul>
+    <div class="err-code" id="err-code">ERR_INTERNET_DISCONNECTED</div>
+    <button class="retry-btn" id="retry-btn">Reload</button>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const failedUrl = params.get('url') || '';
+    const errText = params.get('err') || 'ERR_INTERNET_DISCONNECTED';
+    document.getElementById('err-code').textContent = errText;
+
+    document.getElementById('retry-btn').addEventListener('click', () => {
+      if (failedUrl) window.location.href = failedUrl;
+      else window.location.reload();
+    });
+
+    const canvas = document.getElementById('game');
+    const ctx = canvas.getContext('2d');
+    const GROUND_Y = 132;
+
+    let playing = false;
+    let gameOver = false;
+    let score = 0;
+    let highScore = Number(localStorage.getItem('leo_runner_hi') || 0);
+    let speed = 5;
+    let frame = 0;
+
+    const lion = { x: 44, y: GROUND_Y - 34, w: 34, h: 34, vy: 0, jumping: false };
+    let obstacles = [];
+
+    function drawLion(x, y, legOffset) {
+      // Mane (orange/gold)
+      ctx.fillStyle = '#e67e22';
+      ctx.fillRect(x + 12, y, 20, 20);
+      // Face (gold)
+      ctx.fillStyle = '#f5b041';
+      ctx.fillRect(x + 16, y + 3, 14, 14);
+      // Eye
+      ctx.fillStyle = '#202124';
+      ctx.fillRect(x + 25, y + 6, 3, 3);
+      // Nose
+      ctx.fillStyle = '#873600';
+      ctx.fillRect(x + 28, y + 11, 3, 3);
+      // Body
+      ctx.fillStyle = '#f5b041';
+      ctx.fillRect(x + 4, y + 14, 18, 12);
+      // Tail
+      ctx.fillStyle = '#e67e22';
+      ctx.fillRect(x, y + 12, 5, 4);
+      // Legs
+      ctx.fillStyle = '#d68910';
+      const l1 = legOffset ? 0 : 3;
+      const l2 = legOffset ? 3 : 0;
+      ctx.fillRect(x + 6, y + 26, 4, 8 - l1);
+      ctx.fillRect(x + 16, y + 26, 4, 8 - l2);
+    }
+
+    function drawObstacle(o) {
+      ctx.fillStyle = '#5f6368';
+      ctx.fillRect(o.x, o.y, o.w, o.h);
+      ctx.fillRect(o.x - 4, o.y + 6, 4, 8);
+      ctx.fillRect(o.x + o.w, o.y + 10, 4, 8);
+    }
+
+    function resetGame() {
+      playing = true;
+      gameOver = false;
+      score = 0;
+      speed = 5;
+      frame = 0;
+      obstacles = [];
+      lion.y = GROUND_Y - lion.h;
+      lion.vy = 0;
+      lion.jumping = false;
+      document.getElementById('headline').textContent = 'Leo Runner';
+    }
+
+    function jump() {
+      if (!playing || gameOver) {
+        resetGame();
+        return;
+      }
+      if (!lion.jumping) {
+        lion.vy = -10.5;
+        lion.jumping = true;
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' || e.code === 'ArrowUp') {
+        e.preventDefault();
+        jump();
+      }
+    });
+    canvas.addEventListener('click', jump);
+
+    function loop() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Ground line
+      ctx.strokeStyle = '#dadce0';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, GROUND_Y);
+      ctx.lineTo(canvas.width, GROUND_Y);
+      ctx.stroke();
+
+      if (playing && !gameOver) {
+        frame++;
+        score += 0.15;
+        speed = Math.min(11, 5 + Math.floor(score / 100) * 0.6);
+
+        lion.y += lion.vy;
+        lion.vy += 0.58;
+        if (lion.y >= GROUND_Y - lion.h) {
+          lion.y = GROUND_Y - lion.h;
+          lion.vy = 0;
+          lion.jumping = false;
+        }
+
+        if (frame % Math.max(48, Math.floor(85 - speed * 3)) === 0) {
+          const h = 24 + Math.floor(Math.random() * 14);
+          obstacles.push({ x: canvas.width + 10, y: GROUND_Y - h, w: 14, h });
+        }
+
+        for (let i = obstacles.length - 1; i >= 0; i--) {
+          const o = obstacles[i];
+          o.x -= speed;
+          if (o.x + o.w < -10) {
+            obstacles.splice(i, 1);
+            continue;
+          }
+          if (
+            lion.x + 6 < o.x + o.w &&
+            lion.x + lion.w - 6 > o.x &&
+            lion.y + 4 < o.y + o.h &&
+            lion.y + lion.h > o.y
+          ) {
+            gameOver = true;
+            const s = Math.floor(score);
+            if (s > highScore) {
+              highScore = s;
+              localStorage.setItem('leo_runner_hi', String(highScore));
+            }
+          }
+        }
+      }
+
+      drawLion(lion.x, lion.y, playing && !gameOver && Math.floor(frame / 6) % 2 === 0);
+      obstacles.forEach(drawObstacle);
+
+      // Score
+      ctx.fillStyle = '#5f6368';
+      ctx.font = 'bold 13px monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText(`HI ${String(highScore).padStart(5, '0')}  ${String(Math.floor(score)).padStart(5, '0')}`, canvas.width - 10, 20);
+
+      if (gameOver) {
+        ctx.fillStyle = '#202124';
+        ctx.font = 'bold 16px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('GAME OVER - Press Space to Restart', canvas.width / 2, 65);
+      } else if (!playing) {
+        ctx.fillStyle = '#80868b';
+        ctx.font = '13px sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('Press Space to play', lion.x + 48, GROUND_Y - 12);
+      }
+
+      requestAnimationFrame(loop);
+    }
+
+    loop();
+  </script>
+</body>
+</html>

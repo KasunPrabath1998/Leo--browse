@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: transparent;
+      color: #202124;
+      overflow: hidden;
+      user-select: none;
+    }
+    body { padding: 6px; }
+    .card {
+      background: #ffffff;
+      border: 1px solid #dadce0;
+      border-radius: 14px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      height: 54px;
+    }
+    .percent {
+      font-size: 14px;
+      font-weight: 500;
+      color: #202124;
+      min-width: 46px;
+    }
+    .spacer {
+      flex: 1;
+    }
+    .step-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: #444746;
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .step-btn:hover:not(:disabled) {
+      background: #e8eaed;
+    }
+    .step-btn:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+    .reset-btn {
+      height: 30px;
+      padding: 0 14px;
+      border-radius: 15px;
+      border: 1px solid #c4c7c5;
+      background: #ffffff;
+      color: #0b57d0;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .reset-btn:hover {
+      background: #edf2fa;
+      border-color: #a8c7fa;
+    }
+  </style>
+</head>
+<body>
+  <div class="card" id="card">
+    <span class="percent" id="percent">100%</span>
+    <span class="spacer"></span>
+    <button class="step-btn" id="zoom-out-btn" title="Zoom out (Ctrl+-)">&#8722;</button>
+    <button class="step-btn" id="zoom-in-btn" title="Zoom in (Ctrl++)">+</button>
+    <button class="reset-btn" id="reset-btn">Reset</button>
+  </div>
+  <script>
+    const percentEl = document.getElementById('percent');
+    const outBtn = document.getElementById('zoom-out-btn');
+    const inBtn = document.getElementById('zoom-in-btn');
+    const resetBtn = document.getElementById('reset-btn');
+    const cardEl = document.getElementById('card');
+
+    window.erpBrowser.onRenderZoom(({ percent, canZoomOut, canZoomIn }) => {
+      percentEl.textContent = percent + '%';
+      outBtn.disabled = !canZoomOut;
+      inBtn.disabled = !canZoomIn;
+    });
+
+    outBtn.addEventListener('click', () => window.erpBrowser.zoomAction('out'));
+    inBtn.addEventListener('click', () => window.erpBrowser.zoomAction('in'));
+    resetBtn.addEventListener('click', () => window.erpBrowser.zoomAction('reset'));
+
+    cardEl.addEventListener('mouseenter', () => window.erpBrowser.zoomHover(true));
+    cardEl.addEventListener('mouseleave', () => window.erpBrowser.zoomHover(false));
+  </script>
+</body>
+</html>
