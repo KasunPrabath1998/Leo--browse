@@ -821,6 +821,8 @@ window.erpBrowser.onShortcut((action) => {
     urlInput.select();
   } else if (action === 'reload' && activeTabId) {
     window.erpBrowser.navAction(activeTabId, 'reload');
+  } else if (action === 'reload-hard' && activeTabId) {
+    window.erpBrowser.navAction(activeTabId, 'reload-hard');
   }
 });
 

@@ -329,7 +329,11 @@ function attachWebContentsHandlers(wc, viewObj) {
         if (state && !state.win.isDestroyed()) state.win.webContents.send('shortcut', 'close-tab');
       } else if (input.key === 'F5' || (input.control && input.key.toLowerCase() === 'r')) {
         e.preventDefault();
-        wc.reload();
+        if (input.shift || (input.control && input.key === 'F5')) {
+          wc.reloadIgnoringCache();
+        } else {
+          wc.reload();
+        }
       } else if (input.control && input.key.toLowerCase() === 'l') {
         e.preventDefault();
         if (state && !state.win.isDestroyed()) state.win.webContents.send('shortcut', 'focus-url');
@@ -648,6 +652,11 @@ function createBrowserWindow(initialUrl = null, pos = null, profileId = 'default
   activeState = state;
 
   Menu.setApplicationMenu(null);
+  let shellLoaded = false;
+  win.webContents.on('did-finish-load', () => { shellLoaded = true; });
+  win.webContents.on('will-navigate', (e) => {
+    if (shellLoaded) e.preventDefault();
+  });
   win.loadFile('index.html', adoptView ? { query: { adopt: '1' } } : undefined);
   if (adoptView) {
     win.setBrowserView(adoptView);
@@ -757,7 +766,8 @@ function createBrowserWindow(initialUrl = null, pos = null, profileId = 'default
         win.webContents.send('shortcut', 'close-tab');
       } else if (input.key === 'F5' || (input.control && input.key.toLowerCase() === 'r')) {
         event.preventDefault();
-        win.webContents.send('shortcut', 'reload');
+        const hard = input.shift || (input.control && input.key === 'F5');
+        win.webContents.send('shortcut', hard ? 'reload-hard' : 'reload');
       } else if (input.control && input.key.toLowerCase() === 'l') {
         event.preventDefault();
         win.webContents.send('shortcut', 'focus-url');
@@ -1060,6 +1070,9 @@ ipcMain.on('nav-action', (e, { tabId, action, url }) => {
   } else if (action === 'reload') {
     if (wc.isLoading()) wc.stop();
     else wc.reload();
+  } else if (action === 'reload-hard') {
+    if (wc.isLoading()) wc.stop();
+    wc.reloadIgnoringCache();
   } else if (action === 'toggle-devtools') {
     if (wc.isDevToolsOpened()) wc.closeDevTools();
     else wc.openDevTools();
